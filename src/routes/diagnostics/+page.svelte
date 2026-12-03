@@ -292,6 +292,16 @@
 			column-gap: 5%;
 			row-gap: 2.5rem;
 		}
+		/* Each card takes two rows of the list (photo, body) through subgrid, so the photos in a row
+		   are the same height even when one title wraps to an extra line */
+		.cards > li,
+		.cards .reveal,
+		.cards .dcard {
+			display: grid;
+			grid-row: span 2;
+			grid-template-rows: subgrid;
+			row-gap: 0;
+		}
 	}
 
 	.dcard {
@@ -443,8 +453,12 @@
 				animation-timeline: view();
 				animation-range: entry 0% entry 70%;
 			}
-			li:nth-child(even) > .reveal {
-				animation-range: entry 15% entry 90%;
+			/* One column: every other card rises a little later. Not in two columns, where it left the
+			   right card lower than the left one while the row was still coming into view */
+			@media (max-width: 1023px) {
+				li:nth-child(even) > .reveal {
+					animation-range: entry 15% entry 90%;
+				}
 			}
 			@keyframes card-rise {
 				from {
