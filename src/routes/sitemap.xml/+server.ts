@@ -1,4 +1,5 @@
 import { getAllPosts } from '$lib/content/posts';
+import { getAllDiagnostics } from '$lib/content/diagnostics';
 
 const siteUrl = 'https://www.impactology.com.au';
 
@@ -11,6 +12,7 @@ const staticPages = [
 	'/gallery',
 	'/evolve-book',
 	'/impactora',
+	'/diagnostics/',
 	'/impactology-live-2020',
 	'/amplify-your-impact-program',
 	'/business-partnering-impact-program',
@@ -33,10 +35,14 @@ const staticPages = [
 export function GET() {
 	const posts = getAllPosts();
 
-	const pages = [
+	const pages: { loc: string; priority: string; lastmod?: string }[] = [
 		...staticPages.map((path) => ({
 			loc: `${siteUrl}${path}`,
 			priority: path === '/' ? '1.0' : '0.7'
+		})),
+		...getAllDiagnostics().map((d) => ({
+			loc: `${siteUrl}/diagnostics/${d.slug}/`,
+			priority: '0.7'
 		})),
 		...posts.map((post) => ({
 			loc: `${siteUrl}/blog/${post.slug}`,
