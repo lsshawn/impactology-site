@@ -7,7 +7,11 @@
 	import { cubicOut } from 'svelte/easing';
 	import { scale } from 'svelte/transition';
 
-	const diagnostics = getAllDiagnostics();
+	let { data } = $props();
+	// Each file's price, or the one checkout charges when the api has it.
+	let diagnostics = $derived(
+		getAllDiagnostics().map((d) => ({ ...d, price: data.prices[d.slug] ?? d.price }))
+	);
 	const filters = ['All', 'Individual', 'Leader'] as const;
 	const words = 'Support for the moments that matter at work'.split(' ');
 

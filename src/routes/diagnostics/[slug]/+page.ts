@@ -4,8 +4,10 @@ import type { EntryGenerator, PageLoad } from './$types';
 
 export const entries: EntryGenerator = () => getAllDiagnostics().map((d) => ({ slug: d.slug }));
 
-export const load: PageLoad = ({ params }) => {
+/** The page's file, at the price checkout charges (from +page.server.ts) when the api has one. */
+export const load: PageLoad = ({ params, data }) => {
 	const entry = getDiagnostic(params.slug);
 	if (!entry) error(404, 'Diagnostic not found');
-	return { diagnostic: entry.meta, component: entry.component };
+	const price = data.price ?? entry.meta.price;
+	return { diagnostic: { ...entry.meta, price }, component: entry.component };
 };
