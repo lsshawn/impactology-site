@@ -3,18 +3,18 @@ import { site } from '$lib/data/site';
 /**
  * What each diagnostic costs, from the Impactora api: the price its checkout
  * charges, which Impactora's app admins set (app-admin → Diagnostics →
- * Prices). Kept for a minute per instance. A slug with no amount there (the
- * api is down, or the price was set in its env) keeps the price in its
- * src/content/diagnostics/*.md file. 0 is a free diagnostic: the api sends
+ * Prices). Read fresh on every page build: the pages are cached by ISR, and
+ * the api asks for a rebuild when a price changes. The last good reply covers
+ * an api that is down. A slug with no amount there (the price was set in its
+ * env) keeps the price in its src/content/diagnostics/*.md file. 0 is a free diagnostic: the api sends
  * its Start to the app's sign-in instead of Stripe.
  */
 const API = `${site.apiUrl}/v1/diagnostics/prices`;
-const TTL_MS = 60_000;
 
 /** Dollars by slug. */
 export type Prices = Record<string, number>;
 
-let kept: { at: number; prices: Prices } | null = null;
+let lastGood: Prices | null = null;
 
 /** The api's reply as dollars by slug, or null when it isn't the shape we expect. Only AUD amounts count. */
 export function toPrices(body: unknown): Prices | null {
@@ -35,14 +35,13 @@ export function toPrices(body: unknown): Prices | null {
 }
 
 export async function loadDiagnosticPrices(fetcher: typeof fetch = fetch): Promise<Prices> {
-	if (kept && Date.now() - kept.at < TTL_MS) return kept.prices;
 	try {
 		const res = await fetcher(API, { signal: AbortSignal.timeout(2500) });
 		const prices = res.ok ? toPrices(await res.json()) : null;
-		if (!prices) return kept?.prices ?? {};
-		kept = { at: Date.now(), prices };
+		if (!prices) return lastGood ?? {};
+		lastGood = prices;
 		return prices;
 	} catch {
-		return kept?.prices ?? {};
+		return lastGood ?? {};
 	}
 }
