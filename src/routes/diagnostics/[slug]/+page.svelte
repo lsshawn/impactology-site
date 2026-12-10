@@ -145,7 +145,7 @@
 						style="--d: 60ms"
 						class="enter w-fit rounded-md bg-blue-100 px-2.5 py-1 text-xs font-bold tracking-wide text-blue-800 uppercase"
 					>
-						Paid diagnostic
+						{d.price === 0 ? 'Free diagnostic' : 'Paid diagnostic'}
 					</span>
 
 					<h1
