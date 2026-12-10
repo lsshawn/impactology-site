@@ -5,7 +5,8 @@ import { site } from '$lib/data/site';
  * charges, which Impactora's app admins set (app-admin → Diagnostics →
  * Prices). Kept for a minute per instance. A slug with no amount there (the
  * api is down, or the price was set in its env) keeps the price in its
- * src/content/diagnostics/*.md file.
+ * src/content/diagnostics/*.md file. 0 is a free diagnostic: the api sends
+ * its Start to the app's sign-in instead of Stripe.
  */
 const API = `${site.apiUrl}/v1/diagnostics/prices`;
 const TTL_MS = 60_000;
@@ -25,7 +26,7 @@ export function toPrices(body: unknown): Prices | null {
 			r &&
 			typeof r.slug === 'string' &&
 			typeof r.amount === 'number' &&
-			r.amount > 0 &&
+			r.amount >= 0 &&
 			String(r.currency).toLowerCase() === 'aud'
 		)
 			prices[r.slug] = r.amount / 100;

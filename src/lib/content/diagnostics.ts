@@ -84,7 +84,8 @@ export function getDiagnostic(slug: string) {
 	return entries.find((e) => e.meta.slug === slug);
 }
 
-export const formatPrice = (d: Diagnostic) => `$${d.price}`;
+/** "$29", or "Free" for a diagnostic Impactora's app admins made free. */
+export const formatPrice = (d: Diagnostic) => (d.price === 0 ? 'Free' : `$${d.price}`);
 
 /** The same four questions on every diagnostic page (slide 30: "Standard across all diagnostics"). */
 export function diagnosticFaqs(d: Diagnostic): Faq[] {

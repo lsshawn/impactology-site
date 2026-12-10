@@ -49,7 +49,9 @@
 
 	// The api makes a Stripe Checkout session and redirects there. Paid, it sends the buyer to the
 	// app to sign in and start. A diagnostic that can't be sold comes back with ?error=unavailable.
-	let startUrl = $derived(`${site.apiUrl}/v1/diagnostics/checkout?slug=${encodeURIComponent(d.slug)}`);
+	let startUrl = $derived(
+		`${site.apiUrl}/v1/diagnostics/checkout?slug=${encodeURIComponent(d.slug)}`
+	);
 	// Pages may be prerendered, so the query is only read in the browser.
 	let unavailable = $derived(browser && page.url.searchParams.get('error') === 'unavailable');
 </script>
@@ -98,7 +100,12 @@
 {/snippet}
 
 {#snippet startButton()}
-	<a href={startUrl} class="start-btn" data-umami-event="diagnostic_start_click" data-umami-event-slug={d.slug}>
+	<a
+		href={startUrl}
+		class="start-btn"
+		data-umami-event="diagnostic_start_click"
+		data-umami-event-slug={d.slug}
+	>
 		Start your diagnostic
 		<Icon icon="ph:arrow-right-bold" />
 	</a>
@@ -112,7 +119,7 @@
 	{/if}
 	<p class="flex items-center gap-2 text-sm text-slate-600">
 		<Icon icon="ph:lock-simple" />
-		Secure checkout · Instant access
+		{d.price === 0 ? 'Free · Sign in to start' : 'Secure checkout · Instant access'}
 	</p>
 {/snippet}
 
@@ -425,7 +432,11 @@
 					<div class="relative">
 						<h2 class="text-2xl text-navy md:text-3xl">Take the next step.</h2>
 						<p class="mt-1 text-slate-600">
-							Get your personalised {d.title} report for just {price}.
+							{#if d.price === 0}
+								Get your personalised {d.title} report, free.
+							{:else}
+								Get your personalised {d.title} report for just {price}.
+							{/if}
 						</p>
 					</div>
 					<div class="relative flex flex-col gap-3 lg:items-end">
