@@ -32,6 +32,13 @@
 						>Impactora</a
 					>
 				</li>
+				<li>
+					<a
+						href="/diagnostics/"
+						class="font-bold rounded-none bg-transparent hover:bg-transparent border-b-2 border-transparent hover:border-primary transition-colors duration-200"
+						>Diagnostics</a
+					>
+				</li>
 				<li class="group relative">
 					<a
 						href="#"
@@ -105,6 +112,7 @@
 		<div class="lg:hidden bg-base-100 border-t border-base-300">
 			<ul class="menu p-4 gap-2">
 				<li><a href="/impactora" onclick={toggleMenu}>Impactora</a></li>
+				<li><a href="/diagnostics/" onclick={toggleMenu}>Diagnostics</a></li>
 				<li>
 					<details>
 						<summary>Programs</summary>

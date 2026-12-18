@@ -8,6 +8,9 @@ const config = {
 	preprocess: [vitePreprocess(), mdsvex({ extensions: ['.md'] })],
 	kit: {
 		adapter: adapter({ runtime: 'nodejs24.x' }),
+		// Absolute /_app/ asset paths. ISR caches /x and /x/ as one page, so a relative
+		// ../_app/ rendered for /x was served to /x/, which then found no CSS.
+		paths: { relative: false },
 		prerender: {
 			handleMissingId: 'ignore',
 			handleHttpError: ({ status, path }) => {
