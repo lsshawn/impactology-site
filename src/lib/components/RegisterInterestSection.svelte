@@ -6,7 +6,10 @@
 		introText?: string;
 	}
 
-	let { prefix, introText = "We want to disrupt everyday thinking, spark new ideas and create new ways to interact that will support you to truly have an impact. If you're ready to increase your impact as a Business Partner, register your interest to join our Business Partnering Impact Program by filling out the form below." }: Props = $props();
+	let {
+		prefix,
+		introText = "We want to disrupt everyday thinking, spark new ideas and create new ways to interact that will support you to truly have an impact. If you're ready to increase your impact as a Business Partner, register your interest to join our Business Partnering Impact Program by filling out the form below."
+	}: Props = $props();
 
 	function trigger(node: HTMLElement, stateSetter: (v: boolean) => void) {
 		const observer = new IntersectionObserver(

@@ -11,20 +11,37 @@
 
 	const defaultLogos = partnerLogos;
 
-	let { logos = defaultLogos, carousel = false, marquee = false, class: className = '' }: Props =
-		$props();
+	let {
+		logos = defaultLogos,
+		carousel = false,
+		marquee = false,
+		class: className = ''
+	}: Props = $props();
 </script>
 
 {#if marquee}
 	<!-- Infinite sushi-train marquee: right → left, seamless loop, no snap -->
-	<div class="overflow-hidden {className}" style="mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);">
+	<div
+		class="overflow-hidden {className}"
+		style="mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);"
+	>
 		<div class="marquee-track flex items-center gap-16 py-4" style="width: max-content;">
 			<!-- Two identical sets so the loop is seamless -->
 			{#each [logos, logos] as set}
-				<div class="flex items-center gap-16 shrink-0" aria-hidden={set === logos ? undefined : 'true'}>
+				<div
+					class="flex items-center gap-16 shrink-0"
+					aria-hidden={set === logos ? undefined : 'true'}
+				>
 					{#each set as logo}
 						<div class="flex items-center justify-center shrink-0">
-							<img src={logo} alt="Client logo" width="112" height="56" class="max-h-14 w-auto object-contain" loading="lazy" />
+							<img
+								src={logo}
+								alt="Client logo"
+								width="112"
+								height="56"
+								class="max-h-14 w-auto object-contain"
+								loading="lazy"
+							/>
 						</div>
 					{/each}
 				</div>
@@ -52,7 +69,14 @@
 		>
 			{#each logos as logo}
 				<div class="flex items-center justify-center shrink-0 px-4">
-					<img src={logo} alt="Client logo" width="112" height="56" class="max-h-14 w-auto object-contain" loading="lazy" />
+					<img
+						src={logo}
+						alt="Client logo"
+						width="112"
+						height="56"
+						class="max-h-14 w-auto object-contain"
+						loading="lazy"
+					/>
 				</div>
 			{/each}
 		</div>
@@ -73,7 +97,14 @@
 	<div class="grid grid-cols-3 md:grid-cols-6 gap-8 items-center {className}">
 		{#each logos as logo}
 			<div class="flex items-center justify-center p-4">
-				<img src={logo} alt="Client logo" width="112" height="56" class="max-h-14 w-auto object-contain" loading="lazy" />
+				<img
+					src={logo}
+					alt="Client logo"
+					width="112"
+					height="56"
+					class="max-h-14 w-auto object-contain"
+					loading="lazy"
+				/>
 			</div>
 		{/each}
 	</div>

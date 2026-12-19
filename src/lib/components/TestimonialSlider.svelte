@@ -119,7 +119,9 @@
 					<p class="text-xs md:text-sm leading-relaxed text-black mb-3">
 						{testimonials[activeTestimonial].quote}
 					</p>
-					<p class="font-bold text-xs md:text-sm text-black">{testimonials[activeTestimonial].name}</p>
+					<p class="font-bold text-xs md:text-sm text-black">
+						{testimonials[activeTestimonial].name}
+					</p>
 					<p class="text-xs md:text-sm text-black">{testimonials[activeTestimonial].title}</p>
 				</div>
 			</div>

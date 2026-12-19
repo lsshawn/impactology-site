@@ -1,5 +1,4 @@
 import { getAllPosts } from '$lib/content/posts';
-import { listDiagnostics } from '$lib/content/diagnostics';
 import { loadLiveDiagnostics } from '$lib/server/diagnostic-prices';
 
 const siteUrl = 'https://www.impactology.com.au';
@@ -35,7 +34,7 @@ const staticPages = [
 
 export async function GET() {
 	const posts = getAllPosts();
-	const diagnostics = listDiagnostics(await loadLiveDiagnostics());
+	const diagnostics = (await loadLiveDiagnostics()) ?? [];
 
 	const pages: { loc: string; priority: string; lastmod?: string }[] = [
 		...staticPages.map((path) => ({

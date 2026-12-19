@@ -10,7 +10,6 @@
 
 	let { data } = $props();
 	let d = $derived(data.diagnostic);
-	let Body = $derived(data.component);
 	let price = $derived(formatPrice(d));
 	let faqs = $derived(diagnosticFaqs(d));
 	let path = $derived(`/diagnostics/${d.slug}/`);
@@ -65,14 +64,14 @@
 
 <SEO
 	title="{d.title} Diagnostic | IMPACTORA"
-	description={d.description ?? d.subheading}
+	description={d.description}
 	canonical={url}
 	jsonLd={ldGraph([
 		{
 			'@type': 'Product',
 			'@id': `${url}#diagnostic`,
 			name: `${d.title} Diagnostic`,
-			description: d.description ?? d.subheading,
+			description: d.description,
 			url,
 			brand: { '@type': 'Brand', name: 'IMPACTORA' },
 			...(d.price !== null && {
@@ -340,14 +339,6 @@
 				</ul>
 			</div>
 		</section>
-
-		{#if Body}
-			<section class="pb-12 md:pb-16">
-				<div class="container-custom prose max-w-3xl" data-sc-in>
-					<Body />
-				</div>
-			</section>
-		{/if}
 
 		<!-- Who it's for: only on a page with its own file -->
 		{#if d.audiences.length}

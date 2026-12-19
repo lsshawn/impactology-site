@@ -2,14 +2,14 @@
 	import Icon from '@iconify/svelte';
 	import SEO from '$lib/components/SEO.svelte';
 	import { breadcrumbJsonLd, ldGraph, site } from '$lib/data/site';
-	import { formatPrice, listDiagnostics } from '$lib/content/diagnostics';
+	import { formatPrice } from '$lib/content/diagnostics';
 	import { flip } from 'svelte/animate';
 	import { cubicOut } from 'svelte/easing';
 	import { scale } from 'svelte/transition';
 
 	let { data } = $props();
-	// The live diagnostics from Impactora, with each file's copy where there is one.
-	let diagnostics = $derived(listDiagnostics(data.live));
+	// The live diagnostics from Impactora, in its app admins' order.
+	let diagnostics = $derived(data.diagnostics);
 	const filters = ['All', 'Individual', 'Leader'] as const;
 	const words = 'Support for the moments that matter at work'.split(' ');
 

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import ClientLogos from '$lib/components/ClientLogos.svelte';
 
-
 	function trigger(node: HTMLElement, stateSetter: (v: boolean) => void) {
 		const observer = new IntersectionObserver(
 			([entry]) => {
@@ -28,13 +27,14 @@
 			setTimeout(() => (logosVisible = v), 200);
 		}}
 	>
-		<h2
-			class="reveal-y text-4xl md:text-5xl font-bold text-center mb-12"
-			class:visible={heading}
-		>
+		<h2 class="reveal-y text-4xl md:text-5xl font-bold text-center mb-12" class:visible={heading}>
 			SOME COMPANIES WE'VE PARTNERED WITH
 		</h2>
-		<div class="reveal-y" class:visible={logosVisible} style="transition-delay: 200ms; min-height: 56px;">
+		<div
+			class="reveal-y"
+			class:visible={logosVisible}
+			style="transition-delay: 200ms; min-height: 56px;"
+		>
 			<ClientLogos marquee={true} />
 		</div>
 	</div>
