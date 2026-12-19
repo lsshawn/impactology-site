@@ -2,16 +2,14 @@
 	import Icon from '@iconify/svelte';
 	import SEO from '$lib/components/SEO.svelte';
 	import { breadcrumbJsonLd, ldGraph, site } from '$lib/data/site';
-	import { formatPrice, getAllDiagnostics } from '$lib/content/diagnostics';
+	import { formatPrice, listDiagnostics } from '$lib/content/diagnostics';
 	import { flip } from 'svelte/animate';
 	import { cubicOut } from 'svelte/easing';
 	import { scale } from 'svelte/transition';
 
 	let { data } = $props();
-	// Each file's price, or the one checkout charges when the api has it.
-	let diagnostics = $derived(
-		getAllDiagnostics().map((d) => ({ ...d, price: data.prices[d.slug] ?? d.price }))
-	);
+	// The live diagnostics from Impactora, with each file's copy where there is one.
+	let diagnostics = $derived(listDiagnostics(data.live));
 	const filters = ['All', 'Individual', 'Leader'] as const;
 	const words = 'Support for the moments that matter at work'.split(' ');
 
@@ -133,16 +131,24 @@
 					out:scale={{ duration: still() ? 0 : 220, start: 0.94 }}
 				>
 					<div class="reveal h-full">
-						<a href="/diagnostics/{d.slug}/" class="dcard group" data-umami-event="diagnostic_card_click" data-umami-event-slug={d.slug} {@attach settle(i * 70)}>
+						<a
+							href="/diagnostics/{d.slug}/"
+							class="dcard group"
+							data-umami-event="diagnostic_card_click"
+							data-umami-event-slug={d.slug}
+							{@attach settle(i * 70)}
+						>
 							<div class="media">
-								<img
-									src="/images/diagnostics/{d.slug}.webp"
-									alt=""
-									width="1200"
-									height="675"
-									loading={i < 2 ? 'eager' : 'lazy'}
-									decoding="async"
-								/>
+								{#if d.image}
+									<img
+										src={d.image}
+										alt=""
+										width="1200"
+										height="675"
+										loading={i < 2 ? 'eager' : 'lazy'}
+										decoding="async"
+									/>
+								{/if}
 								<div class="media-copy">
 									<span class="text-xs font-semibold tracking-wide text-white/75 uppercase">
 										{d.audience === 'Leader' ? 'For leaders' : 'For individuals'}
@@ -158,9 +164,11 @@
 									<span class="flex items-center gap-1.5">
 										<Icon icon="ph:clock" class="text-lg text-slate-500" />{d.time}
 									</span>
-									<span class="flex items-center gap-1.5">
-										<Icon icon="ph:tag" class="text-lg text-slate-500" />{formatPrice(d)}
-									</span>
+									{#if d.price !== null}
+										<span class="flex items-center gap-1.5">
+											<Icon icon="ph:tag" class="text-lg text-slate-500" />{formatPrice(d)}
+										</span>
+									{/if}
 									<span class="cta btn btn-sm ml-auto max-sm:w-full">
 										View diagnostic
 										<Icon icon="ph:arrow-right" class="arrow text-base" />

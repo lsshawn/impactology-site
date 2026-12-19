@@ -1,5 +1,6 @@
 import { getAllPosts } from '$lib/content/posts';
-import { getAllDiagnostics } from '$lib/content/diagnostics';
+import { listDiagnostics } from '$lib/content/diagnostics';
+import { loadLiveDiagnostics } from '$lib/server/diagnostic-prices';
 
 const siteUrl = 'https://www.impactology.com.au';
 
@@ -32,15 +33,16 @@ const staticPages = [
 	'/legals1/impactora-privacy/'
 ];
 
-export function GET() {
+export async function GET() {
 	const posts = getAllPosts();
+	const diagnostics = listDiagnostics(await loadLiveDiagnostics());
 
 	const pages: { loc: string; priority: string; lastmod?: string }[] = [
 		...staticPages.map((path) => ({
 			loc: `${siteUrl}${path}`,
 			priority: path === '/' ? '1.0' : '0.7'
 		})),
-		...getAllDiagnostics().map((d) => ({
+		...diagnostics.map((d) => ({
 			loc: `${siteUrl}/diagnostics/${d.slug}/`,
 			priority: '0.7'
 		})),

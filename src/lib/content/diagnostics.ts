@@ -84,11 +84,84 @@ export function getDiagnostic(slug: string) {
 	return entries.find((e) => e.meta.slug === slug);
 }
 
-/** "$29", or "Free" for a diagnostic Impactora's app admins made free. */
-export const formatPrice = (d: Diagnostic) => (d.price === 0 ? 'Free' : `$${d.price}`);
+/** "$29", "Free" for a diagnostic Impactora's app admins made free, or "" when the price isn't known. */
+export const formatPrice = (d: Pick<ListedDiagnostic, 'price'>) =>
+	d.price === null ? '' : d.price === 0 ? 'Free' : `$${d.price}`;
+
+/** What every report gives, for a page without its own copy. */
+const REPORT_GETS = [
+	'Personalised report',
+	'Your strengths and where to improve first',
+	'Practical next steps'
+];
+
+/** A diagnostic as the site shows it: its file's copy (or one built from the api), the live price and photo. */
+export interface ListedDiagnostic extends Omit<Diagnostic, 'price'> {
+	price: number | null;
+	/** The admin's cover photo, else the file's photo, else null. */
+	image: string | null;
+}
+
+/** The subset of the api's row the site uses. Matches LiveDiagnostic in $lib/server. */
+export interface LiveRow {
+	slug: string;
+	title: string;
+	audience: 'Individual' | 'Leader';
+	description: string;
+	coverImage: string | null;
+	explore: string[];
+	timeLabel: string;
+	price: number | null;
+}
+
+const filePhoto = (slug: string) => `/images/diagnostics/${slug}.webp`;
+
+/**
+ * One diagnostic: its file's copy when there is one, else a page built from
+ * what an app admin set in Impactora (title, description, categories). Without
+ * a file there are no benefits or "who it's for", and the page leaves them out.
+ */
+export function listed(row: LiveRow): ListedDiagnostic {
+	const file = getDiagnostic(row.slug)?.meta;
+	if (file)
+		return {
+			...file,
+			price: row.price ?? file.price,
+			image: row.coverImage ?? filePhoto(row.slug)
+		};
+	return {
+		slug: row.slug,
+		order: 0,
+		title: row.title,
+		description: row.description.slice(0, 160) || undefined,
+		audience: row.audience,
+		question: row.description,
+		// The card shows the question over the photo; a hook would only repeat it.
+		hook: '',
+		h1: row.title,
+		subheading: row.description,
+		benefits: [],
+		explore: row.explore,
+		get: REPORT_GETS,
+		audiences: [],
+		price: row.price,
+		time: row.timeLabel,
+		image: row.coverImage
+	};
+}
+
+/**
+ * The diagnostics to list: the api's live ones in its order, so one switched
+ * off in Impactora leaves the site and a new one joins it. When the api has
+ * never answered (null), every file at its own price.
+ */
+export function listDiagnostics(live: LiveRow[] | null): ListedDiagnostic[] {
+	if (!live) return diagnostics.map((d) => ({ ...d, image: filePhoto(d.slug) }));
+	return live.map(listed);
+}
 
 /** The same four questions on every diagnostic page (slide 30: "Standard across all diagnostics"). */
-export function diagnosticFaqs(d: Diagnostic): Faq[] {
+export function diagnosticFaqs(d: Pick<Diagnostic, 'time'>): Faq[] {
 	return [
 		{
 			question: 'How long does the diagnostic take?',

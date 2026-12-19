@@ -44,7 +44,9 @@
 	const barColours = ['#34c38f', '#3b6fe0', '#f5b73b'];
 	const overall = Math.round(sampleScores.reduce((a, b) => a + b, 0) / sampleScores.length);
 	let bars = $derived(
-		d.explore.map((label, i) => ({ label, score: sampleScores[i], colour: barColours[i] }))
+		d.explore
+			.slice(0, sampleScores.length)
+			.map((label, i) => ({ label, score: sampleScores[i], colour: barColours[i] }))
 	);
 
 	// The api makes a Stripe Checkout session and redirects there. Paid, it sends the buyer to the
@@ -73,13 +75,15 @@
 			description: d.description ?? d.subheading,
 			url,
 			brand: { '@type': 'Brand', name: 'IMPACTORA' },
-			offers: {
-				'@type': 'Offer',
-				price: d.price,
-				priceCurrency: 'AUD',
-				availability: 'https://schema.org/InStock',
-				url
-			}
+			...(d.price !== null && {
+				offers: {
+					'@type': 'Offer',
+					price: d.price,
+					priceCurrency: 'AUD',
+					availability: 'https://schema.org/InStock',
+					url
+				}
+			})
 		},
 		breadcrumbJsonLd([
 			{ name: 'Diagnostics', path: '/diagnostics/' },
@@ -157,26 +161,30 @@
 
 					<p class="enter max-w-xl text-lg text-slate-600" style="--d: 220ms">{d.subheading}</p>
 
-					<ul class="flex flex-col gap-2.5">
-						{#each d.benefits as benefit, i (benefit)}
-							<li
-								class="enter flex items-center gap-3 text-lg text-slate-700"
-								style="--d: {300 + i * 70}ms"
-							>
-								<Icon icon="ph:check-circle-fill" class="shrink-0 text-2xl text-blue-600" />
-								{benefit}
-							</li>
-						{/each}
-					</ul>
+					{#if d.benefits.length}
+						<ul class="flex flex-col gap-2.5">
+							{#each d.benefits as benefit, i (benefit)}
+								<li
+									class="enter flex items-center gap-3 text-lg text-slate-700"
+									style="--d: {300 + i * 70}ms"
+								>
+									<Icon icon="ph:check-circle-fill" class="shrink-0 text-2xl text-blue-600" />
+									{benefit}
+								</li>
+							{/each}
+						</ul>
+					{/if}
 
 					<ul
 						class="enter flex flex-wrap items-center gap-x-6 gap-y-3 text-lg text-navy sm:gap-x-0"
 						style="--d: 520ms"
 					>
-						<li class="flex items-center gap-2 font-bold sm:pr-5">
-							<Icon icon="ph:tag" class="text-2xl text-blue-600" />
-							{price}
-						</li>
+						{#if price}
+							<li class="flex items-center gap-2 font-bold sm:pr-5">
+								<Icon icon="ph:tag" class="text-2xl text-blue-600" />
+								{price}
+							</li>
+						{/if}
 						<li class="flex items-center gap-2 border-slate-300 sm:border-l sm:px-5">
 							<Icon icon="ph:clock" class="text-2xl text-blue-600" />
 							{d.time}
@@ -296,7 +304,7 @@
 					data-sc-in
 					data-sc-stagger="90"
 				>
-					{#each d.explore as item, i (item)}
+					{#each d.explore as item, i (i)}
 						<li class="flex items-center gap-4">
 							{@render iconTile(tile(exploreTiles, i), 'lg')}
 							<span class="text-lg font-bold text-navy">{item}</span>
@@ -341,26 +349,28 @@
 			</section>
 		{/if}
 
-		<!-- Who it's for -->
-		<section class="pb-12 md:pb-16">
-			<div class="container-custom">
-				<h2 class="section-title" data-sc-in>Who it’s for</h2>
-				<ul class="mt-8 grid gap-8 md:grid-cols-3 md:gap-0" data-sc-in data-sc-stagger="110">
-					{#each d.audiences as a, i (a.title)}
-						<li class="audience">
-							<Icon
-								icon={audienceIcons[i % audienceIcons.length]}
-								class="shrink-0 text-4xl text-blue-600"
-							/>
-							<div>
-								<h3 class="mb-1 text-lg text-navy">{a.title}</h3>
-								<p class="text-slate-600">{a.text}</p>
-							</div>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		</section>
+		<!-- Who it's for: only on a page with its own file -->
+		{#if d.audiences.length}
+			<section class="pb-12 md:pb-16">
+				<div class="container-custom">
+					<h2 class="section-title" data-sc-in>Who it’s for</h2>
+					<ul class="mt-8 grid gap-8 md:grid-cols-3 md:gap-0" data-sc-in data-sc-stagger="110">
+						{#each d.audiences as a, i (a.title)}
+							<li class="audience">
+								<Icon
+									icon={audienceIcons[i % audienceIcons.length]}
+									class="shrink-0 text-4xl text-blue-600"
+								/>
+								<div>
+									<h3 class="mb-1 text-lg text-navy">{a.title}</h3>
+									<p class="text-slate-600">{a.text}</p>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			</section>
+		{/if}
 
 		<!-- Trust strip -->
 		<section class="bg-[#f5f8fd] py-6">
@@ -434,6 +444,8 @@
 						<p class="mt-1 text-slate-600">
 							{#if d.price === 0}
 								Get your personalised {d.title} report, free.
+							{:else if d.price === null}
+								Get your personalised {d.title} report.
 							{:else}
 								Get your personalised {d.title} report for just {price}.
 							{/if}
@@ -441,10 +453,12 @@
 					</div>
 					<div class="relative flex flex-col gap-3 lg:items-end">
 						<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-							<span class="flex items-center gap-2 text-2xl font-bold text-navy">
-								<Icon icon="ph:tag" class="text-blue-600" />
-								{price}
-							</span>
+							{#if price}
+								<span class="flex items-center gap-2 text-2xl font-bold text-navy">
+									<Icon icon="ph:tag" class="text-blue-600" />
+									{price}
+								</span>
+							{/if}
 							<span class="flex items-center gap-2 text-lg text-navy">
 								<Icon icon="ph:clock" class="text-xl text-blue-600" />
 								{d.time}

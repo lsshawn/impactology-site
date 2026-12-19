@@ -1,13 +1,18 @@
 import { error } from '@sveltejs/kit';
-import { getAllDiagnostics, getDiagnostic } from '$lib/content/diagnostics';
-import type { EntryGenerator, PageLoad } from './$types';
+import { getDiagnostic, listDiagnostics, listed } from '$lib/content/diagnostics';
+import type { PageLoad } from './$types';
 
-export const entries: EntryGenerator = () => getAllDiagnostics().map((d) => ({ slug: d.slug }));
-
-/** The page's file, at the price checkout charges (from +page.server.ts) when the api has one. */
+/**
+ * A live diagnostic: its file's copy, or a page built from what an app admin
+ * set in Impactora. One switched off there is gone. With the api down, the
+ * file at its own price.
+ */
 export const load: PageLoad = ({ params, data }) => {
 	const entry = getDiagnostic(params.slug);
-	if (!entry) error(404, 'Diagnostic not found');
-	const price = data.price ?? entry.meta.price;
-	return { diagnostic: { ...entry.meta, price }, component: entry.component };
+	if (data.row) return { diagnostic: listed(data.row), component: entry?.component };
+	if (!data.known && entry) {
+		const diagnostic = listDiagnostics(null).find((d) => d.slug === params.slug)!;
+		return { diagnostic, component: entry.component };
+	}
+	error(404, 'Diagnostic not found');
 };
